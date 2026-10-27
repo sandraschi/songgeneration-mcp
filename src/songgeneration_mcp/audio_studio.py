@@ -15,6 +15,7 @@ skip, not a failure. Stable Audio 3 does not sing.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -204,7 +205,16 @@ async def try_stable_audio3(prompt: str, duration: int) -> tuple[dict[str, objec
     studio = audio_studio_url()
     if _enabled(studio):
         if await audio_studio_reachable(studio):
-            payload = await generate_audio_studio(prompt, duration, studio)
+            # A half-dead backend (port open, model wedged) must not stall the
+            # whole chain: the MCP client's own read timeout is 300 s, so bound
+            # it here and fall through to the CPU service / MusicGen instead.
+            try:
+                payload = await asyncio.wait_for(
+                    generate_audio_studio(prompt, duration, studio), timeout=240
+                )
+            except (asyncio.TimeoutError, TimeoutError):
+                errors["audiostudio"] = "timeout after 240 s (backend wedged?)"
+                payload = {"success": False}
             if payload.get("success"):
                 return payload, errors
             errors["audiostudio"] = str(payload.get("error") or "generate failed")
