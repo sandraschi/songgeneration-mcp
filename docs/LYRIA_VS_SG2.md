@@ -1,6 +1,6 @@
-# LeVo 2 / SG2 vs Gemini Lyria 3 Pro — Technical & Creative Comparison
+# LeVo 2 / SG2 vs Gemini Lyria 4 — Technical & Creative Comparison
 
-*Last updated: April 2026. Pricing and model SKUs change — always verify current Google terms.*
+*Last updated: December 2026. Pricing and model SKUs change — always verify current Google terms.*
 
 ---
 
@@ -8,24 +8,24 @@
 
 **SongGeneration v2 (SG2 / LeVo 2)** is Tencent Music Entertainment's second-generation lyrics-conditioned music language model, released as open weights on Hugging Face (`tencent/SongGeneration`). It produces 48 kHz stereo audio, outputs dual tracks (vocal stem + instrumental stem) natively, and uses a discrete codec tokeniser over a transformer architecture. Inference runs locally via **SongGeneration-Studio**, a Gradio-based REST server that manages the model-server subprocess, GPU allocation, and generation queue.
 
-**Gemini Lyria 3 Pro** is Google DeepMind's cloud music generation model, integrated into Gemini and accessible via Google AI Studio and the Gemini API. It is part of the Lyria lineage (Lyria was first published as a research model in 2023; Lyria RealTime and Lyria 3 Pro followed as commercial services). It is not available as open weights; inference is fully cloud-side.
+**Gemini Lyria 4** is Google DeepMind's cloud music generation model, integrated into Gemini and accessible via Google AI Studio and the Gemini API. It is part of the Lyria lineage (Lyria was first published as a research model in 2023; Lyria RealTime, Lyria 3 and 3.5 followed; RealTime was shut down on 2026-12-15). It is not available as open weights; inference is fully cloud-side.
 
 ---
 
 ## Architecture at a glance
 
-| | **SG2 / LeVo 2** | **Gemini Lyria 3 Pro** |
+| | **SG2 / LeVo 2** | **Gemini Lyria 4** |
 | --- | --- | --- |
 | **Model family** | Discrete-codec transformer (codec tokens → waveform via decoder) | Diffusion-based generative model (continuous latents) |
 | **Training data** | Tencent Music catalog + curated Mandarin/pop corpus; broader genre coverage added in v2 | Google-licensed catalog; reportedly heavy Western pop/rock/classical corpus |
 | **Conditioning** | Lyrics (structured sections), genre, mood, BPM, voice gender, optional 10s style-clone audio | Text prompt (free-form); style references via audio upload in some tiers |
-| **Output format** | Dual track: `vocal.wav` + `inst.wav` (48 kHz stereo); optional mix-down | Single mixed stereo file (stem separation not native at generation time) |
-| **Section control** | **SG2 length tags** — `[intro-short]`, `[inst-medium]`, `[outro-long]` etc. embedded in lyrics give per-section duration hints | Section control via prompt wording only; no structured timing tags |
-| **Max length** | 270 seconds (4.5 min) default; configurable | Shorter by default; longer via API tiers (check current limits) |
+| **Output format** | Dual track: `vocal.wav` + `inst.wav` (48 kHz stereo); optional mix-down | Single mixed 48 kHz stereo file; the API can isolate, swap or remove one stem per follow-up call (not wired into this server) |
+| **Section control** | **SG2 length tags** — `[intro-short]`, `[inst-medium]`, `[outro-long]` etc. embedded in lyrics give per-section duration hints | Named sections and timestamp ranges in the prompt; returns a song plan |
+| **Max length** | 270 seconds (4.5 min) default; configurable | About 45 s to 5 min |
 | **Hardware** | RTX 3090/4090 class GPU locally (v2-large: ~22 GB VRAM in bfloat16) | Google datacentre; no local GPU required |
 | **Latency** | 2–10 min on RTX 4090 depending on length and queue | Seconds to ~1–2 min cloud (network + queue dependent) |
 | **Open weights** | Yes — `tencent/SongGeneration` on Hugging Face | No |
-| **Cost model** | Hardware + electricity (upfront); no per-generation cloud meter | Per-generation cloud credits (commonly seen ~$0.08/track; **verify current pricing**) |
+| **Cost model** | Hardware + electricity (upfront); no per-generation cloud meter | $0.10 per request, edits included (**verify current pricing**) |
 
 ---
 
@@ -43,7 +43,7 @@
 
 **Sovereignty and reproducibility.** Weights on disk; no internet call at inference time; generation is bit-for-bit reproducible from the same seed. Useful for professional scoring work where you need to re-render months later without depending on a cloud endpoint that may have changed.
 
-### Lyria 3 Pro strengths
+### Lyria 4 strengths
 
 **Speed.** Cloud inference with no local GPU requirement; results in seconds to a couple of minutes rather than 2–10 minutes on a local GPU. For rapid creative iteration — "let me try 10 variants of this chorus" — the turnaround difference is significant.
 
@@ -64,7 +64,7 @@
 - You need on-prem sovereignty (air-gapped env, reproducible renders, no per-song cost at scale).
 - You want to clone a specific style from a reference clip.
 
-**Use Lyria 3 Pro when:**
+**Use Lyria 4 when:**
 - You need fast iteration (many variants, quick sketches).
 - Your target is mainstream Western pop/rock/electronic and you want immediate polish.
 - You are in the Gemini ecosystem already and want low-friction integration.

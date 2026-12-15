@@ -193,7 +193,7 @@ export function Settings() {
       setReaperApiFromEnv(!!s.reaper_api_base_from_env);
       setGcpProject(s.google_cloud_project ?? "");
       setGcpProjectFromEnv(!!s.google_cloud_project_from_env);
-      setLyriaModel(s.lyria_model ?? "lyria-002");
+      setLyriaModel(s.lyria_model ?? "");
       setLyriaModelFromEnv(!!s.lyria_model_from_env);
       setHfTokenConfigured(!!s.hf_token_configured);
       setHfTokenFromEnv(!!s.hf_token_from_env);
@@ -593,7 +593,7 @@ export function Settings() {
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
             <CardTitle className="text-white">
-              Lyria (Google Vertex AI) setup
+              Lyria setup (Gemini API or Vertex AI)
             </CardTitle>
             {!lyriaStatusLoading && lyriaStatus ? (
               <span
@@ -609,8 +609,9 @@ export function Settings() {
           </div>
           <CardDescription className="text-slate-400">
             Cloud music generation used as the first Quick Generate backend.
-            Three things have to be true before it works — this checklist tells
-            you which ones aren't, live.
+            The simple route is a Gemini API key in the GEMINI_API_KEY environment
+            variable, which uses Lyria 4. Without a key, the Vertex AI steps below
+            use Lyria 3.5 and all have to be true.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -619,6 +620,15 @@ export function Settings() {
           ) : (
             <>
               <div className="space-y-3 rounded-lg border border-slate-800/80 p-3">
+                <StepRow
+                  ok={!!lyriaStatus?.gemini_api_key_configured}
+                  label="Gemini API key set (Lyria 4)"
+                  detail={
+                    lyriaStatus?.gemini_api_key_configured
+                      ? "The Vertex steps below are not needed."
+                      : "Set GEMINI_API_KEY and restart the server."
+                  }
+                />
                 <StepRow
                   ok={!!lyriaStatus?.gcloud_installed}
                   label="Google Cloud CLI installed"
@@ -700,7 +710,7 @@ export function Settings() {
                 <Label className="text-slate-300">Lyria model ID</Label>
                 <Input
                   className="bg-slate-900 border-slate-800 text-slate-100 placeholder:text-slate-500"
-                  placeholder="lyria-002"
+                  placeholder="lyria-4 (default)"
                   value={lyriaModel}
                   onChange={(e) => setLyriaModel(e.target.value)}
                   disabled={lyriaModelFromEnv}

@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { postQuickGenerate, type QuickGenerateResponse } from "../lib/api";
 
 const BACKENDS = [
-  { id: "lyria", name: "Lyria 3 Pro", quality: "Best", icon: "✨" },
+  { id: "lyria", name: "Lyria 4", quality: "Best", icon: "✨" },
   { id: "stableaudio", name: "Stable Audio", quality: "Good", icon: "🎛️" },
   { id: "musicgen", name: "MusicGen", quality: "Fair", icon: "🎵" },
   { id: "studio", name: "Studio SG2", quality: "Variable", icon: "🎚️" },

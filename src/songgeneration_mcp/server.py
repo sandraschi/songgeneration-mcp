@@ -235,11 +235,31 @@ def _check_lyria_adc() -> tuple[bool, str, str | None]:
         return False, str(e) or type(e).__name__, None
 
 
+LYRIA_SONG_MODEL = "lyria-4"  # Gemini API only, about 45 s to 5 min
+LYRIA_CLIP_MODEL = "lyria-3-clip-preview"  # always 30 s
+LYRIA_VERTEX_MODEL = "lyria-3.5"  # Lyria 4 is not generally available on Vertex
+
+
+def _gemini_api_key() -> str:
+    return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+
+
+def _lyria_model(settings: dict[str, object], duration: int | None = None) -> str:
+    """Explicit setting wins; otherwise pick by credential and length."""
+    chosen = str(settings.get("lyria_model") or "").strip()
+    if chosen:
+        return chosen
+    if not _gemini_api_key():
+        return LYRIA_VERTEX_MODEL
+    return LYRIA_CLIP_MODEL if duration is not None and duration <= 30 else LYRIA_SONG_MODEL
+
+
 async def api_lyria_status(_request: Request) -> JSONResponse:
     """Onboarding-wizard status: what's configured, what's missing, why."""
     settings = load_settings()
     project = settings.get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")
-    lyria_model = settings.get("lyria_model") or os.environ.get("SONGGEN_LYRIA_MODEL") or "lyria-002"
+    lyria_model = _lyria_model(settings)
+    api_key_set = bool(_gemini_api_key())
     gcloud_installed = shutil.which("gcloud") is not None
     adc_found, adc_detail, adc_project = await asyncio.to_thread(_check_lyria_adc)
     return JSONResponse(
@@ -251,7 +271,8 @@ async def api_lyria_status(_request: Request) -> JSONResponse:
             "adc_detail": adc_detail,
             "adc_project": adc_project,
             "lyria_model": lyria_model,
-            "ready": bool(project) and adc_found,
+            "gemini_api_key_configured": api_key_set,
+            "ready": api_key_set or (bool(project) and adc_found),
         }
     )
 
@@ -294,6 +315,42 @@ async def api_huggingface_status(_request: Request) -> JSONResponse:
 async def api_audio_status(_request: Request) -> JSONResponse:
     """Reachability of audio-studio-mcp and the local Stable Audio 3 CPU service."""
     return JSONResponse(await audio_status())
+
+
+def _run_lyria_api_sync(prompt: str, duration: int, api_key: str, lyria_model: str) -> dict[str, object]:
+    """Blocking: one Lyria call on the Gemini API (Interactions). Raises on any failure."""
+    import base64
+    import tempfile
+
+    from google import genai
+    from google.genai import types as _genai_types
+
+    # lyria-4 is only served on v1beta, and full songs need a long timeout.
+    client = genai.Client(api_key=api_key, http_options=_genai_types.HttpOptions(api_version="v1beta", timeout=300_000))
+    text = prompt
+    if lyria_model == LYRIA_CLIP_MODEL:
+        duration = 30
+    else:
+        if lyria_model == LYRIA_SONG_MODEL:
+            duration = max(duration, 45)
+        text = f"{prompt}\n\n(Target length: about {duration} seconds.)"
+    interaction = client.interactions.create(model=lyria_model, input=text)
+    audio = getattr(interaction, "output_audio", None)
+    if audio is None or not getattr(audio, "data", None):
+        raise ValueError(f"{lyria_model} returned no audio")
+    data = base64.b64decode(audio.data) if isinstance(audio.data, str) else bytes(audio.data)
+    ext = ".wav" if "wav" in (getattr(audio, "mime_type", None) or "") else ".mp3"
+    out_path = os.path.join(tempfile.mkdtemp(), f"lyria{ext}")
+    with open(out_path, "wb") as f:
+        f.write(data)
+    return {
+        "success": True,
+        "file": out_path,
+        "duration": duration,
+        "prompt": prompt,
+        "model": lyria_model,
+        "backend": "lyria",
+    }
 
 
 def _run_lyria_sync(prompt: str, duration: int, project: str, lyria_model: str) -> dict[str, object]:
@@ -411,20 +468,21 @@ async def _try_local_backends(prompt: str, duration: int) -> tuple[dict[str, obj
     log = logging.getLogger(__name__)
     errors: dict[str, str] = {}
 
-    # Backend 1: Lyria (Google Vertex AI, needs GCP project + ADC credentials)
-    project = load_settings().get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")
-    lyria_model = (
-        str(load_settings().get("lyria_model") or "").strip()
-        or os.environ.get("SONGGEN_LYRIA_MODEL", "").strip()
-        or "lyria-002"
-    )
-    if not project:
+    # Backend 1: Lyria (Gemini API key preferred; Vertex AI project + ADC as fallback)
+    _settings = load_settings()
+    project = _settings.get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")
+    api_key = _gemini_api_key()
+    lyria_model = _lyria_model(_settings, duration)
+    if not api_key and not project:
         log.info(
-            "Lyria skipped: no Google Cloud project configured (Settings > Lyria, or GOOGLE_CLOUD_PROJECT env var)."
+            "Lyria skipped: set GEMINI_API_KEY (lyria-4), or a Google Cloud project for Vertex (Settings > Lyria)."
         )
     else:
         try:
-            payload = await asyncio.to_thread(_run_lyria_sync, prompt, duration, project, lyria_model)
+            if api_key:
+                payload = await asyncio.to_thread(_run_lyria_api_sync, prompt, duration, api_key, lyria_model)
+            else:
+                payload = await asyncio.to_thread(_run_lyria_sync, prompt, duration, project, lyria_model)
             return payload, errors
         except Exception as e:
             errors["lyria"] = str(e) or type(e).__name__
@@ -629,7 +687,7 @@ async def api_v1_generate_post(request: Request) -> JSONResponse:
             "backend": "studio",
             "backend_errors": local_errors,
             "hint": (
-                "No generation backend available. Configure one: Lyria project in Settings, "
+                "No generation backend available. Configure one: GEMINI_API_KEY for Lyria, "
                 "local MusicGen / Stable Audio deps, or Studio on :10930."
             ),
         }
@@ -1065,7 +1123,7 @@ async def api_status_get(_request: Request) -> JSONResponse:
             "repo_entries": len(list_entries(limit=10000)),
             "backends": {
                 "lyria_configured": bool(
-                    settings.get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")
+                    _gemini_api_key() or settings.get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")
                 ),
                 "acestep_url": os.environ.get("SONGGEN_ACESTEP_URL", "http://localhost:8001"),
                 "hf_token_configured": bool(settings.get("hf_token") or os.environ.get("HF_TOKEN")),
@@ -1148,7 +1206,9 @@ async def api_v1_diagnostics_get(_request: Request) -> JSONResponse:
             "torch_installed": importlib.util.find_spec("torch") is not None,
             "transformers_installed": importlib.util.find_spec("transformers") is not None,
             "diffusers_installed": importlib.util.find_spec("diffusers") is not None,
-            "lyria_configured": bool(settings.get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")),
+            "lyria_configured": bool(
+                _gemini_api_key() or settings.get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")
+            ),
             "hf_token_configured": bool(settings.get("hf_token") or os.environ.get("HF_TOKEN")),
             "studio_url": _logic.base_url,
             "repo_entries": len(list_entries(limit=10000)),

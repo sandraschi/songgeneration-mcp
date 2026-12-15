@@ -1,15 +1,15 @@
 # Backend Comparison
 
-## Lyria 3 Pro (Google Vertex AI)
+## Lyria 4 (Google Gemini API)
 
 | | |
 |---|---|
 | **Quality** | Best — full songs with vocals |
-| **Latency** | ~10-15s (API call) |
-| **Cost** | Pay-per-use (Vertex AI pricing) |
-| **Setup** | GCP project + `GOOGLE_CLOUD_PROJECT` env var |
-| **Max duration** | ~60s (Pro), ~30s (Clip) |
-| **Models** | `lyria-3-pro-preview`, `lyria-3-clip-preview` |
+| **Latency** | Up to a few minutes for full songs (client timeout 300 s) |
+| **Cost** | $0.10 per request, paid tier only |
+| **Setup** | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`). Fallback: `GOOGLE_CLOUD_PROJECT` on Vertex AI with `lyria-3.5` |
+| **Duration** | 45 s to 5 min; requests up to 30 s use the 30 s clip model |
+| **Models** | `lyria-4`, `lyria-3-clip-preview`, `lyria-3.5` (Vertex) |
 
 Best for: full songs, vocals, production-ready audio.
 

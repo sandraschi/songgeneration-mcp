@@ -30,17 +30,18 @@ This installs transformers (MusicGen), diffusers (Stable Audio), and google-gena
 |---------|---------|-----------------|
 | MusicGen | `uv add transformers scipy` | ~2GB |
 | Stable Audio Open | `uv add diffusers soundfile` | ~3GB |
-| Lyria | `uv add google-genai` + set `GOOGLE_CLOUD_PROJECT` | None (API) |
+| Lyria | `uv add google-genai` + set `GEMINI_API_KEY` | None (API) |
 | Studio API | Install SongGeneration-Studio separately | ~5GB |
 
-### Lyria (Google Vertex AI)
+### Lyria 4 (Gemini API)
 
 ```powershell
-$env:GOOGLE_CLOUD_PROJECT = "your-gcp-project"
+$env:GEMINI_API_KEY = "your-api-key"
 uv add google-genai
 ```
 
-Requires a Google Cloud Project with Vertex AI enabled. The model "lyria-3-pro-preview" must be accessible.
+Needs a paid-tier Gemini API key. Without a key, set `GOOGLE_CLOUD_PROJECT` to use `lyria-3.5` on Vertex AI
+(the project must have access to that model).
 
 ### Studio API
 

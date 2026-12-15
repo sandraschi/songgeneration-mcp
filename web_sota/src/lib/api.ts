@@ -205,6 +205,7 @@ export type LyriaStatus = {
   adc_detail: string;
   adc_project: string | null;
   lyria_model: string;
+  gemini_api_key_configured?: boolean;
   ready: boolean;
 };
 

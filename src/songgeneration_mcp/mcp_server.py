@@ -53,7 +53,7 @@ app = FastMCP(
         "SongGeneration SOTA MCP - Tencent SongGeneration v2 (LeVo 2, open weights) via "
         "SongGeneration-Studio. Default tencent/SongGeneration v2-large; max_length 270s; "
         "bfloat16; 48 kHz dual-track (vocal.wav / inst.wav). SG2 lyrics rules apply. "
-        "Resource docs://lyria-vs-sg2 compares local SG2 to cloud Gemini Lyria 3 Pro (~Mar 2026)."
+        "Resource docs://lyria-vs-sg2 compares local SG2 to cloud Gemini Lyria 4 (Dec 2026)."
     ),
 )
 logic = SongGenerationLogic()
@@ -76,7 +76,7 @@ def get_sg2_structural_tags() -> str:
 
 @app.resource("docs://lyria-vs-sg2")
 def get_lyria_vs_sg2_resource() -> str:
-    """LeVo 2 (SG2) vs Gemini Lyria 3 Pro: local open-weight vs cloud Gemini pricing and fit."""
+    """LeVo 2 (SG2) vs Gemini Lyria 4: local open-weight vs cloud Gemini pricing and fit."""
     return get_lyria_vs_sg2_text().strip()
 
 
@@ -128,7 +128,7 @@ Focus on:
 async def help(
     level: Annotated[str, Field(description='Detail level - "basic", "intermediate", or "advanced"')] = "basic",
     topic: Annotated[
-        str | None, Field(description='Optional focus; use topic="lyria" for SG2 vs Gemini Lyria 3 Pro')
+        str | None, Field(description='Optional focus; use topic="lyria" for SG2 vs Gemini Lyria 4')
     ] = None,
 ) -> str:
     """Get help information about this MCP server.
@@ -165,9 +165,9 @@ Tencent SongGeneration v2 (LeVo 2 / SG2) via SongGeneration-Studio - local open-
 - Style cloning: pass a ~10s WAV path as `style_audio_prompt_path`
 - Studio must be running locally (port 10930) or configured via `studio_url`
 
-## vs Gemini Lyria 3 Pro
+## vs Gemini Lyria 4
 SG2 is local/open-weight with native stems and structural length tags.
-Lyria 3 Pro is cloud-only, faster, no stems natively, ~$0.08/track (verify).
+Lyria 4 is cloud-only, faster, single mix per call, $0.10/request (verify).
 See `help(topic="lyria")` or MCP resource `docs://lyria-vs-sg2` for the full comparison.
 """
     elif level == "intermediate":
@@ -223,16 +223,16 @@ output, so stems are phase-coherent with the mix.
 - Length tags in lyrics give per-section duration priors to the model
 - v2-large: ~22 GB VRAM in bfloat16; v2-medium available for lower-VRAM setups
 
-## SG2 vs Gemini Lyria 3 Pro (technical)
+## SG2 vs Gemini Lyria 4 (technical)
 
-| | SG2 / LeVo 2 | Gemini Lyria 3 Pro |
+| | SG2 / LeVo 2 | Gemini Lyria 4 |
 | --- | --- | --- |
 | Architecture | Discrete-codec transformer | Diffusion-based |
 | Weights | Open (Hugging Face) | Closed, cloud-only |
 | Stems | vocal.wav + inst.wav native | Single mix |
-| Section control | Length tags in lyrics | Prompt wording only |
+| Section control | Length tags in lyrics | Timestamps and sections in the prompt |
 | Training priors | Tencent catalog, C-pop | Google-licensed, Western pop/rock |
-| Cost model | Hardware + electricity | ~$0.08/track cloud (verify) |
+| Cost model | Hardware + electricity | $0.10/request cloud (verify) |
 | VRAM | ~22 GB (v2-large bfloat16) | None (cloud) |
 
 ## API endpoints (Starlette ASGI, port 10885)

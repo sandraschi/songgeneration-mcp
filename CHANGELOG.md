@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] - 2026-12-15
+
+### Changed
+- Lyria backend uses `lyria-4` through the Gemini API when `GEMINI_API_KEY` or `GOOGLE_API_KEY` is set. Requests of
+  30 s or less use `lyria-3-clip-preview`. The old default `lyria-002` is gone; Vertex AI stays as a fallback with `lyria-3.5`.
+- `/api/lyria/status` reports `gemini_api_key_configured`, and the settings page shows it.
+
 ## Unreleased
 
 - **Stable Audio 3:** generation no longer depends on the dead Stable Audio Open 1.0 diffusers path. `audiostudio` calls [audio-studio-mcp](https://github.com/kanaworksai-hue/audio-studio-mcp); `sa3` calls the local CPU service on port 11250. See `docs/AUDIO_STUDIO.md`. `GET /api/audio/status`.

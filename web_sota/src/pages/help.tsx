@@ -94,7 +94,7 @@ export function Help() {
             className="data-[state=active]:bg-slate-800 data-[state=active]:text-white text-slate-400"
           >
             <Scale className="mr-1 h-4 w-4" />
-            vs Lyria 3 Pro
+            vs Lyria 4
           </TabsTrigger>
           <TabsTrigger
             value="env"
@@ -167,7 +167,7 @@ export function Help() {
           <Card className="border-slate-800 bg-slate-950/50">
             <CardHeader>
               <CardTitle className="text-white">
-                SG2 (local) vs Gemini Lyria 3 Pro (cloud)
+                SG2 (local) vs Gemini Lyria 4 (cloud)
               </CardTitle>
               <CardDescription className="text-slate-400">
                 Creative fit—not a benchmark. Verify Google pricing in-app.
@@ -180,7 +180,7 @@ export function Help() {
                     <tr>
                       <th className="px-3 py-2">Topic</th>
                       <th className="px-3 py-2">LeVo 2 / SG2</th>
-                      <th className="px-3 py-2">Lyria 3 Pro</th>
+                      <th className="px-3 py-2">Lyria 4</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800 text-slate-300">
@@ -197,7 +197,7 @@ export function Help() {
                       </td>
                       <td className="px-3 py-2">Hardware + power</td>
                       <td className="px-3 py-2">
-                        Often ~$0.08/song in typical credit tiers (verify)
+                        $0.10 per request on the Gemini API (verify)
                       </td>
                     </tr>
                     <tr>
