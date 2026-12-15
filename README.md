@@ -1,23 +1,14 @@
-<div align="center">
-
 # songgeneration-mcp
 
-**One prompt. Several song engines. The first one that works wins.**
+An MCP server and React webapp that generates music from text prompts by trying local and cloud engines in order and returning the first result that succeeds. The chain is Lyria 4, ACE-Step 1.5, [audio-studio-mcp](https://github.com/kanaworksai-hue/audio-studio-mcp) (Stable Audio 3 on NVIDIA GPU), the local Stable Audio 3 CPU service, MusicGen, Stable Audio Open 1.0, then Studio SG2. See [docs/AUDIO_STUDIO.md](docs/AUDIO_STUDIO.md).
 
-An MCP server and React webapp that generate music from text prompts by
-trying local and cloud engines in order and returning the first result
-that succeeds. The chain is Lyria, ACE-Step 1.5, [audio-studio-mcp](https://github.com/kanaworksai-hue/audio-studio-mcp)
-(Stable Audio 3 on an NVIDIA GPU), the local Stable Audio 3 CPU service,
-MusicGen, Stable Audio Open 1.0, then Studio SG2. See
-[docs/AUDIO_STUDIO.md](docs/AUDIO_STUDIO.md).
+**One prompt. Several song engines. The first one that works wins.**
 
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![FastMCP](https://img.shields.io/badge/FastMCP-3.4+-purple?style=flat-square)](https://github.com/jlowin/fastmcp)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Backends](https://img.shields.io/badge/backends-4-orange?style=flat-square)](docs/BACKENDS.md)
+[![Backends](https://img.shields.io/badge/backends-7-orange?style=flat-square)](docs/BACKENDS.md)
 [![Webapp](https://img.shields.io/badge/webapp-React%20%2B%20Vite%20(dark)-informational?style=flat-square)](docs/WEBAPP.md)
-
-</div>
 
 ## Not one model - a toolchain
 
@@ -28,7 +19,7 @@ and the first available one wins:
 
 | Backend | Quality | Requires | First load |
 |---------|---------|----------|------------|
-| **Lyria 3 Pro** (Vertex AI) | Best, with vocals | `GOOGLE_CLOUD_PROJECT` | API call |
+| **Lyria 4** (Gemini API) | Best, with vocals | `GEMINI_API_KEY` (paid tier) | API call |
 | **ACE-Step 1.5** (local API) | Full songs with vocals, MIT | `uv run acestep-api` on port 8001 | ~2GB |
 | **audio-studio-mcp** | Stable Audio 3 medium, instrumental | NVIDIA GPU, `install.ps1`, HTTP MCP | ~5 GB VRAM |
 | **SA3 CPU service** | Stable Audio 3 small, instrumental | `stable-audio-spike` on port 11250 | ~2 GB RAM |
