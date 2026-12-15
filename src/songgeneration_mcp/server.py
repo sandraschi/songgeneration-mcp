@@ -236,7 +236,9 @@ def _check_lyria_adc() -> tuple[bool, str, str | None]:
 
 
 LYRIA_SONG_MODEL = "lyria-4"  # Gemini API only, about 45 s to 5 min
-LYRIA_CLIP_MODEL = "lyria-3-clip-preview"  # always 30 s
+LYRIA_CLIP_MODEL = "lyria-3-clip-preview"  # always 30 s, only when set explicitly
+LYRIA_MIN_SECONDS = 45
+MUSICGEN_MAX_SECONDS = 30  # musicgen-small degrades past its 30 s training window
 LYRIA_VERTEX_MODEL = "lyria-3.5"  # Lyria 4 is not generally available on Vertex
 
 
@@ -244,14 +246,12 @@ def _gemini_api_key() -> str:
     return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 
 
-def _lyria_model(settings: dict[str, object], duration: int | None = None) -> str:
-    """Explicit setting wins; otherwise pick by credential and length."""
+def _lyria_model(settings: dict[str, object]) -> str:
+    """Explicit setting wins; otherwise pick by credential."""
     chosen = str(settings.get("lyria_model") or "").strip()
     if chosen:
         return chosen
-    if not _gemini_api_key():
-        return LYRIA_VERTEX_MODEL
-    return LYRIA_CLIP_MODEL if duration is not None and duration <= 30 else LYRIA_SONG_MODEL
+    return LYRIA_SONG_MODEL if _gemini_api_key() else LYRIA_VERTEX_MODEL
 
 
 async def api_lyria_status(_request: Request) -> JSONResponse:
@@ -332,7 +332,7 @@ def _run_lyria_api_sync(prompt: str, duration: int, api_key: str, lyria_model: s
         duration = 30
     else:
         if lyria_model == LYRIA_SONG_MODEL:
-            duration = max(duration, 45)
+            duration = max(duration, LYRIA_MIN_SECONDS)
         text = f"{prompt}\n\n(Target length: about {duration} seconds.)"
     interaction = client.interactions.create(model=lyria_model, input=text)
     audio = getattr(interaction, "output_audio", None)
@@ -393,6 +393,7 @@ def _run_lyria_sync(prompt: str, duration: int, project: str, lyria_model: str) 
 
 def _run_musicgen_sync(prompt: str, duration: int) -> dict[str, object]:
     """Blocking: local MusicGen inference (first call downloads ~2GB). Raises on failure."""
+    duration = min(duration, MUSICGEN_MAX_SECONDS)
     import tempfile
 
     import scipy.io.wavfile
@@ -472,7 +473,7 @@ async def _try_local_backends(prompt: str, duration: int) -> tuple[dict[str, obj
     _settings = load_settings()
     project = _settings.get("google_cloud_project") or os.environ.get("GOOGLE_CLOUD_PROJECT")
     api_key = _gemini_api_key()
-    lyria_model = _lyria_model(_settings, duration)
+    lyria_model = _lyria_model(_settings)
     if not api_key and not project:
         log.info(
             "Lyria skipped: set GEMINI_API_KEY (lyria-4), or a Google Cloud project for Vertex (Settings > Lyria)."
@@ -559,9 +560,9 @@ async def api_generate_post(request: Request) -> JSONResponse:
         return _error_response("body must be an object")
     prompt = prompt_from_generate_body(body)
     try:
-        duration = int(body.get("duration", body.get("max_length_seconds", 30)))
+        duration = int(body.get("duration", body.get("max_length_seconds", 45)))
     except (TypeError, ValueError):
-        duration = 30
+        duration = 45
 
     hit, _local_errors = await _try_local_backends(prompt, duration)
     if hit is not None:
@@ -646,9 +647,9 @@ async def api_v1_generate_post(request: Request) -> JSONResponse:
     if not text:
         return JSONResponse({"success": False, "error": "prompt (or lyrics) is required"}, status_code=400)
     try:
-        duration = int(body.get("duration", 30))
+        duration = int(body.get("duration", 45))
     except (TypeError, ValueError):
-        duration = 30
+        duration = 45
     duration = max(5, min(duration, 600))
 
     hit, local_errors = await _try_local_backends(text, duration)

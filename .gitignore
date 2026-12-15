@@ -73,3 +73,6 @@ web_sota/playwright-report/
 
 # editor and agent backup files
 *.bak_*
+
+# Runtime logs written by the start scripts
+logs/

@@ -2,7 +2,7 @@
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "id": "songgeneration-mcp",
   "name": "SongGeneration MCP",
-  "description": "AI music generation from text prompts via 4 backends (Lyria, Stable Audio, MusicGen, Studio SG2)",
+  "description": "AI music generation from text prompts via 7 backends (Lyria 4, ACE-Step, Stable Audio 3 GPU/CPU, MusicGen, Stable Audio Open, Studio SG2)",
   "short_description": "Text-to-music generation server",
   "author": "sandraschi",
   "homepage": "https://github.com/sandraschi/songgeneration-mcp",

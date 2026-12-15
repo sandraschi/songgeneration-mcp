@@ -21,9 +21,7 @@ def test_model_choice(monkeypatch):
     assert server._lyria_model({}) == "lyria-3.5"  # no API key: Vertex path
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     assert server._lyria_model({}) == "lyria-4"
-    assert server._lyria_model({}, 120) == "lyria-4"
-    assert server._lyria_model({}, 20) == "lyria-3-clip-preview"
-    assert server._lyria_model({"lyria_model": "lyria-3.5"}, 20) == "lyria-3.5"
+    assert server._lyria_model({"lyria_model": "lyria-3.5"}) == "lyria-3.5"
 
 
 def test_api_call_shape(monkeypatch):
@@ -39,7 +37,7 @@ def test_api_call_shape(monkeypatch):
         return SimpleNamespace(interactions=SimpleNamespace(create=create))
 
     monkeypatch.setattr("google.genai.Client", client)
-    res = server._run_lyria_api_sync("calm piano", 35, "test-key", "lyria-4")
+    res = server._run_lyria_api_sync("calm piano", 5, "test-key", "lyria-4")
 
     assert seen["client"]["http_options"].api_version == "v1beta"
     assert seen["client"]["http_options"].timeout == 300_000

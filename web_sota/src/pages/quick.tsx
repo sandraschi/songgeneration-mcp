@@ -12,7 +12,7 @@ const BACKENDS = [
 
 export default function QuickGenerate() {
   const [prompt, setPrompt] = useState("");
-  const [duration, setDuration] = useState(30);
+  const [duration, setDuration] = useState(45);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<QuickGenerateResponse | null>(null);
   const [error, setError] = useState("");
@@ -112,8 +112,8 @@ export default function QuickGenerate() {
             Duration:
             <input
               type="range"
-              min={5}
-              max={60}
+              min={45}
+              max={180}
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
               className="w-24 accent-purple-500"

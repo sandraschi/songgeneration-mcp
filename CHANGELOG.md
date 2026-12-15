@@ -3,8 +3,9 @@
 ## [Unreleased] - 2026-12-15
 
 ### Changed
-- Lyria backend uses `lyria-4` through the Gemini API when `GEMINI_API_KEY` or `GOOGLE_API_KEY` is set. Requests of
-  30 s or less use `lyria-3-clip-preview`. The old default `lyria-002` is gone; Vertex AI stays as a fallback with `lyria-3.5`.
+- Lyria backend uses `lyria-4` through the Gemini API when `GEMINI_API_KEY` or `GOOGLE_API_KEY` is set. Songs are
+  at least 45 s, which is also the new default length. The old default `lyria-002` is gone; Vertex AI stays as a fallback with `lyria-3.5`.
+- MusicGen output is capped at 30 s, its trained length.
 - `/api/lyria/status` reports `gemini_api_key_configured`, and the settings page shows it.
 
 ## Unreleased

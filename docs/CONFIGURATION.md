@@ -10,7 +10,7 @@ or environment variables. `studio_url` hot-reloads without restart.
 | `studio_dir` | `SONGGEN_STUDIO_DIR` | unset | Studio checkout path (for auto-boot) |
 | (env only) | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | unset | Enables Lyria 4 on the Gemini API |
 | `google_cloud_project` | `GOOGLE_CLOUD_PROJECT` | unset | Vertex AI fallback for Lyria, used when no API key is set |
-| `lyria_model` | `SONGGEN_LYRIA_MODEL` | `lyria-4` (30 s or less: `lyria-3-clip-preview`; Vertex: `lyria-3.5`) | Overrides the Lyria model id |
+| `lyria_model` | `SONGGEN_LYRIA_MODEL` | `lyria-4` (Vertex: `lyria-3.5`) | Overrides the Lyria model id |
 | `hf_token` | `HF_TOKEN` | unset | Gated Stable Audio Open access |
 | `plex_export_dir` | `SONGGEN_PLEX_EXPORT_DIR` | unset | Plex export target |
 | `virtualdj_drop_dir` / `virtualdj_api_base` | — | unset / `:10877` | VirtualDJ handoff |

@@ -8,8 +8,8 @@
 | **Latency** | Up to a few minutes for full songs (client timeout 300 s) |
 | **Cost** | $0.10 per request, paid tier only |
 | **Setup** | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`). Fallback: `GOOGLE_CLOUD_PROJECT` on Vertex AI with `lyria-3.5` |
-| **Duration** | 45 s to 5 min; requests up to 30 s use the 30 s clip model |
-| **Models** | `lyria-4`, `lyria-3-clip-preview`, `lyria-3.5` (Vertex) |
+| **Duration** | 45 s to 5 min; shorter requests become 45 s |
+| **Models** | `lyria-4`, `lyria-3.5` (Vertex); `lyria-3-clip-preview` if you set it as the model |
 
 Best for: full songs, vocals, production-ready audio.
 

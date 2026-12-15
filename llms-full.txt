@@ -2,11 +2,11 @@
 
 ## What It Is
 
-songgeneration-mcp is a FastMCP 3.4+ server that generates music from text prompts. It tries 4 backends in order: Lyria 3 Pro (Vertex AI) → Stable Audio Open 1.0 (diffusers) → MusicGen-small (transformers) → Studio SG2 (local API).
+songgeneration-mcp is a FastMCP 3.4+ server that generates music from text prompts. It tries 7 backends in order: Lyria 4, ACE-Step 1.5, audio-studio-mcp, the SA3 CPU service, MusicGen, Stable Audio Open 1.0, then Studio SG2.
 
 ## API
 
-`POST /api/v1/generate` — `{"prompt": "...", "duration": 30}`
+`POST /api/v1/generate` — `{"prompt": "...", "duration": 45}`
 
 Returns `{"success": true, "file": "/tmp/...wav", "backend": "lyria|stableaudio|musicgen|studio", "model": "..."}`
 
@@ -14,7 +14,7 @@ Returns `{"success": true, "file": "/tmp/...wav", "backend": "lyria|stableaudio|
 
 | Backend | Quality | Requires | First load |
 |---------|---------|----------|------------|
-| Lyria 3 Pro | Best | `GOOGLE_CLOUD_PROJECT` | None (API) |
+| Lyria 4 | Best | `GEMINI_API_KEY` | None (API) |
 | Stable Audio Open 1.0 | Good (instrumentals) | `diffusers` | ~3GB |
 | MusicGen-small | Fair | `transformers` | ~2GB |
 | Studio SG2 | Variable | SongGeneration-Studio | ~5GB |
@@ -26,7 +26,8 @@ Returns `{"success": true, "file": "/tmp/...wav", "backend": "lyria|stableaudio|
 | `SONGGENERATION_STUDIO_URL` | `http://localhost:10930` | Studio API URL |
 | `SONGGEN_STUDIO_DIR` | — | Studio install directory |
 | `SONGGEN_LOG_BUFFER_LINES` | 500 | Log buffer size |
-| `GOOGLE_CLOUD_PROJECT` | — | GCP project for Lyria |
+| `GEMINI_API_KEY` | unset | Gemini API key for Lyria 4 |
+| `GOOGLE_CLOUD_PROJECT` | — | Vertex AI fallback (lyria-3.5) |
 
 ## Architecture
 

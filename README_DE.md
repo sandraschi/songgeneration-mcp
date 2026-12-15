@@ -4,12 +4,12 @@
 
 MCP-Server für **Tencent SongGeneration v2** (**LeVo 2** / **SG2**) über **SongGeneration-Studio**. Unterstützt SG2-Struktur-Tags, Dual-Track-Ausgabe (`vocal.wav` + `inst.wav`) und optionalen Stil-Klon-Prompt.
 
-## Einordnung: SG2 vs. Gemini Lyria 3 Pro (~März 2026)
+## Einordnung: SG2 vs. Gemini Lyria 4 (Dezember 2026)
 
-| | **LeVo 2 / SG2** (dieser MCP) | **Gemini Lyria 3 Pro** |
+| | **LeVo 2 / SG2** (dieser MCP) | **Gemini Lyria 4** |
 | --- | --- | --- |
 | **Betrieb** | **Lokal** (Studio + eigene GPU) | **Cloud** (Gemini) |
-| **Kosten** | Hardware/Strom; keine Cloud-Gebühr pro Song | oft **~0,08 $ pro Song** in typischen Gemini-Credits (**Preis im App prüfen**) |
+| **Kosten** | Hardware/Strom; keine Cloud-Gebühr pro Song | **0,10 $ pro Anfrage** über die Gemini API (**Preis im App prüfen**) |
 | **Stärken** | **Klassik**, **Rubato**, **Instrumental**; SG2-Längen-Tags | Schnelle Iteration, **Google-AI**-Ökosystem |
 
 **Kurz:** Lyria ist günstig und bequem in der Cloud; SG2 ist offen gewichtet und präzise in den Abschnitten—ein sinnvolles **Gegengewicht** zu stark **US-zentrierten** Musik-KI-Defaults (ohne die Google-Push-Strategie pauschal zu kritisieren).

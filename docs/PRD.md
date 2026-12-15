@@ -14,14 +14,14 @@
 
 ## Competitive landscape (March 2026)
 
-| Dimension | LeVo 2 / SG2 (this MCP) | Google **Gemini Lyria 3 Pro** |
+| Dimension | LeVo 2 / SG2 (this MCP) | Google **Gemini Lyria 4** |
 | --- | --- | --- |
 | Deployment | Self-hosted Studio + GPU; **local** inference | **Cloud** via Gemini / Google AI stack |
-| Cost model | Capex: GPU + electricity; no per-song meter from Google | **Low per-track** consumer pricing in Gemini (often cited around **~$0.08 per song** on typical credit tiers; **verify in-app**—public numbers change) |
+| Cost model | Capex: GPU + electricity; no per-song meter from Google | **$0.10 per request** on the Gemini API, edits included (verify current pricing) |
 | Strengths | Classical / rubato-friendly phrasing, explicit SG2 section control, dual-track tokens | Tight integration with Gemini workflows, accessibility, rapid iteration for creators |
 | Tradeoffs | Setup, VRAM (~22 GB class for Large in **bfloat16**), ops burden | Network dependency, vendor terms, less direct “weights on disk” control |
 
-**Opinionated note (fleet)**: Use **Lyria 3 Pro** when you want cheap, polished cloud tracks inside Google’s AI push. Use **SG2** when you want **local**, **section-precise**, and **orchestral-friendly** behavior—or to avoid a single region’s product defaults dominating your catalogue.
+**Opinionated note (fleet)**: Use **Lyria 4** when you want cheap, polished cloud tracks inside Google’s AI push. Use **SG2** when you want **local**, **section-precise**, and **orchestral-friendly** behavior—or to avoid a single region’s product defaults dominating your catalogue.
 
 ## Goals
 
@@ -42,4 +42,4 @@
 ## References
 
 - Resource `sg2://structural-tags` — SG2 marker cheat sheet.
-- Resource `docs://lyria-vs-sg2` — short comparison with Gemini Lyria 3 Pro.
+- Resource `docs://lyria-vs-sg2` — short comparison with Gemini Lyria 4.
